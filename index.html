@@ -5592,8 +5592,8 @@ async function generateVehicleContractPDF(){
     }
 
     const contractDate = contractDateValue();
-    const firstDate = contractDate(get("cfFirstPaymentDate"));
-    const finalDate = contractDate(get("cfFinalPaymentDate"));
+const firstDate = formatContractDate(get("cfFirstPaymentDate"));
+const finalDate = formatContractDate(get("cfFinalPaymentDate"));
 
     const safe = contractEscape;
 
