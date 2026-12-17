@@ -5552,6 +5552,19 @@ function contractMoney(value){
     return "Tsh " + Number(value || 0).toLocaleString("en-US") + "/=";
 }
 
+function formatContractDate(value){
+    if(!value) return "";
+
+    const date = new Date(value + "T00:00:00");
+
+    if(isNaN(date.getTime())) return value;
+
+    return date.toLocaleDateString("en-GB", {
+        day: "2-digit",
+        month: "long",
+        year: "numeric"
+    });
+}
 async function generateVehicleContractPDF(){
 
     const form = document.getElementById("vehicleContractForm");
