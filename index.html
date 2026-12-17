@@ -5619,144 +5619,313 @@ const finalDate = formatContractDate(get("cfFinalPaymentDate"));
 
     pdfContainer.innerHTML = `
     <style>
-        .contract-page{
-            width:190mm;
-            min-height:277mm;
-            padding:12mm 13mm;
-            box-sizing:border-box;
-            position:relative;
-            background:white;
-            font-size:11.5px;
-            line-height:1.55;
-            page-break-after:always;
-        }
+        
+.contract-page{
+    width:190mm;
+    min-height:0;
+    padding:10mm 12mm 14mm;
+    box-sizing:border-box;
+    position:relative;
+    background:#ffffff;
+    color:#263247;
+    font-family:Arial,sans-serif;
+    font-size:11px;
+    line-height:1.5;
+    page-break-after:always;
+    overflow:visible;
+}
 
-        .contract-page:last-child{
-            page-break-after:auto;
-        }
+.contract-page:last-child{
+    page-break-after:auto;
+}
 
-        .contract-header{
-            display:flex;
-            justify-content:space-between;
-            align-items:center;
-            border-bottom:3px solid #f7941d;
-            padding-bottom:12px;
-            margin-bottom:20px;
-        }
+.contract-header{
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    gap:15px;
+    border-bottom:4px solid #F7941D;
+    padding:0 0 10px;
+    margin-bottom:15px;
+    min-height:78px;
+}
 
-        .contract-logo{
-            width:145px;
-            max-height:75px;
-            object-fit:contain;
-        }
+.contract-logo{
+    width:135px;
+    max-height:65px;
+    object-fit:contain;
+    display:block;
+}
 
-        .contract-address{
-            text-align:right;
-            font-size:10px;
-            line-height:1.6;
-        }
+.contract-motto{
+    color:#F7941D;
+    font-weight:bold;
+    font-size:10px;
+    letter-spacing:1px;
+    margin-top:5px;
+}
 
-        .contract-motto{
-            color:#f7941d;
-            font-weight:bold;
-            font-size:11px;
-        }
+.contract-address{
+    text-align:right;
+    font-size:9.5px;
+    line-height:1.6;
+    color:#34445B;
+}
 
-        .contract-title{
-            text-align:center;
-            color:#17345b;
-            font-size:19px;
-            font-weight:bold;
-            margin:20px 0;
-        }
+.contract-address strong{
+    color:#17345B;
+    font-size:12px;
+}
 
-        .contract-section-title{
-            color:#17345b;
-            font-weight:bold;
-            font-size:12px;
-            margin:17px 0 7px;
-            border-left:4px solid #f7941d;
-            padding-left:8px;
-        }
+.contract-title{
+    text-align:center;
+    color:#17345B;
+    font-size:18px;
+    font-weight:bold;
+    letter-spacing:.5px;
+    margin:15px 0 18px;
+    padding:11px 8px;
+    background:#F1F4F8;
+    border-top:2px solid #F7941D;
+    border-bottom:1px solid #DCE2EA;
+}
 
-        .contract-table{
-            width:100%;
-            border-collapse:collapse;
-            margin:12px 0;
-        }
+.contract-section-title{
+    display:block;
+    color:#17345B;
+    font-weight:700;
+    font-size:11.5px;
+    letter-spacing:.35px;
+    margin:16px 0 9px;
+    padding:9px 11px;
+    background:#EDF1F6;
+    border-left:4px solid #F7941D;
+    border-bottom:1px solid #DCE2EA;
+    page-break-after:avoid;
+    break-after:avoid;
+}
 
-        .contract-table td{
-            border:1px solid #d9dfe8;
-            padding:7px 9px;
-        }
+.contract-table{
+    width:100%;
+    border-collapse:collapse;
+    margin:12px 0 17px;
+    font-size:10.5px;
+    table-layout:fixed;
+    page-break-inside:avoid;
+}
 
-        .contract-table td:first-child{
-            width:38%;
-            background:#f3f6fa;
-            font-weight:bold;
-        }
+.contract-table tr{
+    page-break-inside:avoid;
+    break-inside:avoid;
+}
 
-        .contract-paragraph{
-            text-align:justify;
-            margin:8px 0;
-        }
+.contract-table td{
+    border:1px solid #D5DDE8;
+    padding:8px 10px;
+    vertical-align:middle;
+    line-height:1.45;
+    overflow-wrap:break-word;
+}
 
-        .contract-footer{
-            position:absolute;
-            bottom:7mm;
-            left:13mm;
-            right:13mm;
-            border-top:1px solid #ddd;
-            padding-top:6px;
-            color:#777;
-            font-size:9px;
-            display:flex;
-            justify-content:space-between;
-        }
+.contract-table td:first-child{
+    width:38%;
+    background:#EDF1F6;
+    color:#17345B;
+    font-weight:bold;
+}
 
-        .contract-signatures{
-            display:grid;
-            grid-template-columns:1fr 1fr;
-            gap:35px;
-            margin-top:28px;
-        }
+.contract-table td:last-child{
+    background:#FFFFFF;
+    color:#263247;
+}
 
-        .contract-sign-box{
-            min-height:115px;
-        }
+.contract-table tr:nth-child(even) td:last-child{
+    background:#FAFBFD;
+}
+.contract-paragraph{
+    text-align:justify;
+    margin:8px 0;
+    line-height:1.6;
+    font-size:10.5px;
+    color:#263247;
+    overflow-wrap:break-word;
+}
 
-        .contract-sign-line{
-            border-bottom:1px solid #222;
-            margin-top:27px;
-            margin-bottom:5px;
-        }
 
-        .contract-page p{
-            margin:7px 0;
-        }
+.contract-footer{
+    position:static;
+    margin-top:22px;
+    padding:10px 12px;
+    background:#17345B;
+    border-bottom:4px solid #F7941D;
+    color:#ffffff;
+    font-size:8.5px;
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    gap:10px;
+    letter-spacing:.3px;
+    page-break-inside:avoid;
+}
+
+.contract-footer span:first-child{
+    color:#F9B44A;
+    font-weight:bold;
+}
+
+.contract-footer span:last-child{
+    font-weight:bold;
+    text-align:right;
+}
+
+
+.contract-signatures{
+    display:grid;
+    grid-template-columns:1fr 1fr;
+    gap:25px 32px;
+    margin-top:25px;
+    page-break-inside:avoid;
+    break-inside:avoid;
+}
+
+.contract-sign-box{
+    min-height:115px;
+    padding:12px 13px;
+    border:1px solid #DCE2EA;
+    border-top:3px solid #F7941D;
+    background:#FAFBFD;
+    page-break-inside:avoid;
+    break-inside:avoid;
+}
+
+.contract-sign-line{
+    border-bottom:1px solid #263247;
+    margin-top:32px;
+    margin-bottom:8px;
+}
+
+.contract-sign-box strong{
+    color:#17345B;
+    font-size:10.5px;
+}
+
+.contract-sign-box p{
+    font-size:10px;
+    margin:5px 0;
+    line-height:1.5;
+}
+
+.contract-page p{
+    margin:6px 0;
+}
+
+.contract-page table,
+.contract-page .contract-signatures{
+    break-inside:avoid;
+}
+
+@media print{
+    .contract-page{
+        break-after:page;
+    }
+
+    .contract-page:last-child{
+        break-after:auto;
+    }
+}
+.contract-brand{
+    display:flex;
+    flex-direction:column;
+    align-items:flex-start;
+    min-width:135px;
+}
+
+.contract-title{
+    text-align:center;
+    color:#17345B;
+    margin:17px 0 20px;
+    padding:13px 10px;
+    background:#F3F5F8;
+    border-top:3px solid #F7941D;
+    border-bottom:1px solid #DCE2EA;
+}
+
+.contract-title-label{
+    font-size:8px;
+    font-weight:bold;
+    letter-spacing:2px;
+    color:#7B8798;
+    margin-bottom:7px;
+}
+
+.contract-title-main{
+    font-size:18px;
+    font-weight:bold;
+    letter-spacing:.4px;
+}
+
+.contract-title-line{
+    width:55px;
+    height:3px;
+    background:#F7941D;
+    margin:9px auto 0;
+}
+
+    .contract-brand{
+    display:flex;
+    flex-direction:column;
+    align-items:flex-start;
+    min-width:135px;
+}
+
+.contract-logo{
+    width:145px;
+    max-height:70px;
+    object-fit:contain;
+    display:block;
+}
+
+.contract-motto{
+    color:#F7941D;
+    font-weight:bold;
+    font-size:9px;
+    letter-spacing:1px;
+    margin-top:6px;
+}
     </style>
 
     <!-- PAGE 1 -->
     <div class="contract-page">
 
-        <div class="contract-header">
-            <div>
-                <img src="mattex-logo.png" class="contract-logo">
-                <div class="contract-motto">Find the car, Live the dream</div>
-            </div>
+        
+<div class="contract-header">
+    <div class="contract-brand">
+        <img src="mattex-logo.png" class="contract-logo">
+        <div class="contract-motto">FIND THE CAR, LIVE THE DREAM</div>
+    </div>
 
-            <div class="contract-address">
-                Mwenge, Coca-cola Road<br>
-                Josam House, Floor No. 4<br>
-                DAR ES SALAAM<br>
-                mattexcompanyltd@gmail.com<br>
-                0699 446 205 &nbsp; | &nbsp; 0671 567 568
-            </div>
-        </div>
+    <div class="contract-address">
+        <strong>MATTEX COMPANY LIMITED</strong><br>
+        Mwenge, Coca-Cola Road<br>
+        Josam House, Floor No. 4<br>
+        Dar es Salaam, Tanzania<br>
+        Email: mattexcompanyltd@gmail.com<br>
+        Tel: 0699 446 205 | 0671 567 568
+    </div>
+</div>
+        
+<div class="contract-title">
+    <div class="contract-title-label">
+        OFFICIAL VEHICLE IMPORTATION AGREEMENT
+    </div>
 
-        <div class="contract-title">
-            MAKUBALIANO YA UAGIZAJI WA GARI
-        </div>
+    <div class="contract-title-main">
+        MAKUBALIANO YA UAGIZAJI WA GARI
+    </div>
+
+    <div class="contract-title-line"></div>
+</div>
+
 
         <p class="contract-paragraph">
             Mkataba huu wa uuzaji wa gari umefungwa siku ya
@@ -5827,16 +5996,7 @@ const finalDate = formatContractDate(get("cfFinalPaymentDate"));
     <!-- PAGE 2 -->
     <div class="contract-page">
 
-        <div class="contract-header">
-            <div>
-                <img src="mattex-logo.png" class="contract-logo">
-                <div class="contract-motto">Find the car, Live the dream</div>
-            </div>
-            <div class="contract-address">
-                MATTEX COMPANY LIMITED<br>
-                DAR ES SALAAM, TANZANIA
-            </div>
-        </div>
+      
 
         <div class="contract-section-title">
             2. BEI YA UUZAJI NA NJIA YA MALIPO
@@ -5929,16 +6089,7 @@ const finalDate = formatContractDate(get("cfFinalPaymentDate"));
     <!-- PAGE 3 -->
     <div class="contract-page">
 
-        <div class="contract-header">
-            <div>
-                <img src="mattex-logo.png" class="contract-logo">
-                <div class="contract-motto">Find the car, Live the dream</div>
-            </div>
-            <div class="contract-address">
-                MATTEX COMPANY LIMITED<br>
-                DAR ES SALAAM, TANZANIA
-            </div>
-        </div>
+
 
         <p class="contract-paragraph" style="margin-top:35px;">
             KWA USHAHIDI WA HAYO, pande zote zimesaini mkataba huu siku,
