@@ -2646,6 +2646,116 @@ td:has(.shipping-summary):hover
     }
 }
 
+/* MATTEX CUSTOMER DETAILS PAGE */
+
+#invoiceCustomerDetailsPage {
+    position:fixed;
+    inset:0;
+    z-index:99990;
+    overflow-y:auto;
+    background:#f5f6f8;
+    padding:30px;
+    box-sizing:border-box;
+    font-family:Arial,sans-serif;
+}
+
+.icd-header {
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    gap:15px;
+    flex-wrap:wrap;
+    margin-bottom:25px;
+}
+
+.icd-header h2 {
+    margin:0;
+    font-size:28px;
+}
+
+.icd-header p {
+    color:#777;
+    margin:6px 0 0;
+}
+
+.icd-header button {
+    background:#f7941d;
+    border:none;
+    padding:12px 18px;
+    border-radius:7px;
+    color:white;
+    cursor:pointer;
+}
+
+.icd-profile,
+.icd-section {
+    background:white;
+    padding:25px;
+    border-radius:12px;
+    margin-bottom:20px;
+    box-shadow:0 3px 12px rgba(0,0,0,.05);
+}
+
+.icd-profile {
+    display:grid;
+    grid-template-columns:2fr 1fr 1fr;
+    gap:20px;
+    align-items:center;
+    border-top:4px solid #f7941d;
+}
+
+.icd-profile small,
+.icd-item small {
+    color:#888;
+    font-size:11px;
+    font-weight:bold;
+}
+
+.icd-profile h2 {
+    margin:8px 0;
+    font-size:25px;
+}
+
+.icd-profile h3 {
+    margin:8px 0;
+}
+
+.icd-section h3 {
+    margin:0 0 20px;
+    padding-bottom:12px;
+    border-bottom:1px solid #eee;
+    font-size:18px;
+}
+
+.icd-grid {
+    display:grid;
+    grid-template-columns:repeat(3,minmax(0,1fr));
+    gap:22px;
+}
+
+.icd-item {
+    min-width:0;
+}
+
+.icd-item strong {
+    display:block;
+    margin-top:7px;
+    color:#222;
+    font-size:15px;
+    overflow-wrap:anywhere;
+}
+
+@media(max-width:700px) {
+    #invoiceCustomerDetailsPage {
+        padding:15px;
+    }
+
+    .icd-profile,
+    .icd-grid {
+        grid-template-columns:1fr;
+    }
+}
+
 </style>
 <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
 </head>
@@ -4988,7 +5098,18 @@ sortedCustomerData.forEach(record => {
 
 <td>${record.invoice_no}</td>
 
-<td>${record.customer_name}</td>
+<td>
+    <a href="javascript:void(0)"
+       onclick="openInvoiceCustomerDetails(${record.id})"
+       style="
+           color:#f7941d;
+           font-weight:bold;
+           text-decoration:none;
+           cursor:pointer;
+       ">
+        ${record.customer_name}
+    </a>
+</td>
 
 <td>${record.phone}</td>
 
@@ -5107,6 +5228,207 @@ Download
 `;
 
 });
+
+}
+
+
+
+/* =====================================
+   CUSTOMER DETAILS PAGE FUNCTIONS
+===================================== */
+
+let activeInvoiceCustomerId = null;
+
+async function openInvoiceCustomerDetails(customerId){
+
+    activeInvoiceCustomerId = customerId;
+
+    const page = document.getElementById(
+        "invoiceCustomerDetailsPage"
+    );
+
+    page.style.display = "block";
+
+    document.getElementById("icdCustomerName").innerText =
+        "Loading customer...";
+
+    const { data: customer, error } = await supabaseClient
+        .from("invoices")
+        .select("*")
+        .eq("id", customerId)
+        .single();
+
+    if(error || !customer){
+
+        console.error(error);
+
+        alert("Unable to load customer details.");
+
+        page.style.display = "none";
+
+        return;
+    }
+
+    const money = value =>
+        "TZS " + Number(value || 0).toLocaleString();
+
+    const field = (label, value) => `
+        <div class="icd-item">
+            <small>${label}</small>
+            <strong>${value || "-"}</strong>
+        </div>
+    `;
+
+    document.getElementById("icdCustomerName").innerText =
+        customer.customer_name || "-";
+
+    document.getElementById("icdCustomerContact").innerText =
+        "📞 " + (customer.phone || "-");
+
+    document.getElementById("icdInvoiceNumber").innerText =
+        customer.invoice_no || "-";
+
+    document.getElementById("icdInvoiceDate").innerText =
+        customer.invoice_date || "-";
+
+    document.getElementById("icdStatus").innerHTML =
+        getStatusBadge(customer.status);
+
+    // CUSTOMER INFORMATION
+
+    document.getElementById("icdCustomerInfo").innerHTML = `
+        ${field("Customer Name", customer.customer_name)}
+        ${field("Phone Number", customer.phone)}
+        ${field("Address", customer.address)}
+        ${field("TIN", customer.tin)}
+        ${field("Region", customer.region)}
+        ${field("Invoice Number", customer.invoice_no)}
+    `;
+
+    // VEHICLE INFORMATION
+
+    document.getElementById("icdVehicleInfo").innerHTML = `
+        ${field("Make", customer.make)}
+        ${field("Model", customer.model)}
+        ${field("Year", customer.year)}
+        ${field("Engine Size", customer.engine_size)}
+        ${field("Colour", customer.colour)}
+        ${field("Mileage", customer.mileage)}
+    `;
+
+    // FINANCIAL INFORMATION
+
+    const first = Number(customer.first_installment || 0);
+    const second = Number(customer.second_installment || 0);
+    const total = Number(customer.total_amount || 0);
+
+    const recordedInstallments = first + second;
+    const remaining = Math.max(0, total - recordedInstallments);
+
+    document.getElementById("icdFinancialInfo").innerHTML = `
+        ${field("Total Invoice Amount", money(total))}
+        ${field("First Installment", money(first))}
+        ${field("Second Installment", money(second))}
+        ${field("Recorded Installments", money(recordedInstallments))}
+        ${field("Calculated Remaining", money(remaining))}
+        ${field("Invoice Date", customer.invoice_date)}
+    `;
+
+    // SHIPPING INFORMATION
+
+    document.getElementById("icdShippingInfo").innerHTML = `
+        ${field("Shipper", customer.shipper)}
+        ${field("Departure Date", customer.departure)}
+        ${field("Ship Name", customer.ship_name)}
+        ${field("Estimated Arrival", customer.eta)}
+        ${field("Current Status", customer.status)}
+    `;
+
+    // ORDER TIMELINE
+
+    const stages = [
+        "Inquiry",
+        "Deposit Paid",
+        "Vehicle Found",
+        "Purchased",
+        "Shipping",
+        "At Port",
+        "Clearing",
+        "Delivered"
+    ];
+
+    const currentIndex = stages.indexOf(customer.status);
+
+    document.getElementById("icdCustomerTimeline").innerHTML =
+        stages.map((stage, index) => `
+            <div style="
+                display:flex;
+                align-items:center;
+                gap:12px;
+                padding:10px;
+                border-left:4px solid ${
+                    currentIndex >= index && currentIndex !== -1
+                    ? "#f7941d" : "#ddd"
+                };
+                margin-bottom:8px;
+                background:${
+                    currentIndex === index ? "#fff4e8" : "#fafafa"
+                };
+                border-radius:5px;
+            ">
+                <strong style="color:${
+                    currentIndex >= index && currentIndex !== -1
+                    ? "#f7941d" : "#999"
+                };">
+                    ${currentIndex >= index && currentIndex !== -1
+                    ? "✓" : "○"}
+                </strong>
+                ${stage}
+            </div>
+        `).join("");
+
+    // INVOICE DOCUMENT
+
+    document.getElementById("icdDocuments").innerHTML =
+        customer.pdf_url
+        ? `
+            <a href="${customer.pdf_url}"
+               target="_blank"
+               style="
+                   display:inline-block;
+                   background:#28a745;
+                   color:white;
+                   padding:12px 18px;
+                   border-radius:7px;
+                   text-decoration:none;
+                   margin-right:8px;
+               ">
+                View Invoice PDF
+            </a>
+
+            <a href="${customer.pdf_url}"
+               download
+               style="
+                   display:inline-block;
+                   background:#007bff;
+                   color:white;
+                   padding:12px 18px;
+                   border-radius:7px;
+                   text-decoration:none;
+               ">
+                Download Invoice
+            </a>
+        `
+        : "No invoice PDF available.";
+}
+
+function closeInvoiceCustomerDetails(){
+
+    document.getElementById(
+        "invoiceCustomerDetailsPage"
+    ).style.display = "none";
+
+    activeInvoiceCustomerId = null;
 
 }
 
@@ -15010,6 +15332,98 @@ async function setMainVehicleImage(
 
 }
 </script>
+
+<!-- =====================================
+     MATTEX CUSTOMER DETAILS PAGE
+===================================== -->
+
+<div id="invoiceCustomerDetailsPage"
+     style="display:none;">
+
+    <div class="icd-header">
+
+        <div>
+            <h2>Customer Profile</h2>
+            <p>Complete customer order information</p>
+        </div>
+
+        <button onclick="closeInvoiceCustomerDetails()">
+            ← Back to Customer Orders
+        </button>
+
+    </div>
+
+    <div class="icd-profile">
+
+        <div>
+            <small>CUSTOMER NAME</small>
+            <h2 id="icdCustomerName">-</h2>
+            <p id="icdCustomerContact">-</p>
+        </div>
+
+        <div>
+            <small>INVOICE NUMBER</small>
+            <h3 id="icdInvoiceNumber">-</h3>
+            <small>ORDER DATE</small>
+            <p id="icdInvoiceDate">-</p>
+        </div>
+
+        <div>
+            <small>ORDER STATUS</small>
+            <div id="icdStatus">-</div>
+        </div>
+
+    </div>
+
+    <div class="icd-section">
+
+        <h3>Customer Information</h3>
+
+        <div class="icd-grid" id="icdCustomerInfo"></div>
+
+    </div>
+
+    <div class="icd-section">
+
+        <h3>Vehicle Information</h3>
+
+        <div class="icd-grid" id="icdVehicleInfo"></div>
+
+    </div>
+
+    <div class="icd-section">
+
+        <h3>Financial Information</h3>
+
+        <div class="icd-grid" id="icdFinancialInfo"></div>
+
+    </div>
+
+    <div class="icd-section">
+
+        <h3>Shipping & Delivery Information</h3>
+
+        <div class="icd-grid" id="icdShippingInfo"></div>
+
+    </div>
+
+    <div class="icd-section">
+
+        <h3>Order Progress</h3>
+
+        <div id="icdCustomerTimeline"></div>
+
+    </div>
+
+    <div class="icd-section">
+
+        <h3>Customer Documents</h3>
+
+        <div id="icdDocuments"></div>
+
+    </div>
+
+</div>
 
    
 </body>
