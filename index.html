@@ -5624,7 +5624,7 @@ const finalDate = formatContractDate(get("cfFinalPaymentDate"));
     min-height:0;
     height:auto;
     margin:0;
-    padding:5mm 12mm 8mm;
+    padding:0mm 12mm 8mm;
     box-sizing:border-box;
     position:relative;
     display:block;
@@ -5636,6 +5636,10 @@ const finalDate = formatContractDate(get("cfFinalPaymentDate"));
     page-break-after:always;
     break-after:page;
     overflow:visible;
+}
+
+.contract-page + .contract-page{
+    padding-top:5mm;
 }
 
 .contract-page:last-child{
