@@ -5626,13 +5626,14 @@ pdfContainer.style.zIndex = "99999";
         
 .contract-page{
     width:190mm;
-    min-height:0;
-    height:auto;
+    min-height:297mm;
+    height:297mm;
     margin:0;
-    padding:0mm 12mm 8mm;
+    padding:5mm 12mm 8mm;
     box-sizing:border-box;
     position:relative;
-    display:block;
+    display:flex;
+    flex-direction:column;
     background:#ffffff;
     color:#263247;
     font-family:Arial,sans-serif;
@@ -5767,7 +5768,7 @@ pdfContainer.style.zIndex = "99999";
 
 .contract-footer{
     position:static;
-    margin-top:22px;
+    margin-top:auto;
     padding:10px 12px;
     background:#17345B;
     border-bottom:4px solid #F7941D;
