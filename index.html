@@ -6187,14 +6187,15 @@ pdfContainer.style.overflow = "visible";
                     type:"jpeg",
                     quality:0.98
                 },
-                html2canvas:{
+ html2canvas:{
     scale:2,
     useCORS:true,
-    logging:false,
+    logging:true,
+    backgroundColor:"#ffffff",
     scrollX:0,
     scrollY:0,
-    windowWidth:document.documentElement.clientWidth,
-    windowHeight:document.documentElement.clientHeight
+    allowTaint:false,
+    imageTimeout:15000
 },
                 jsPDF:{
                     unit:"mm",
