@@ -6204,11 +6204,11 @@ if (!window.jspdf || !window.jspdf.jsPDF) {
 }
 
 // GET CONTRACT PAGES
-const pages = Array.from(
+const contractPages = Array.from(
     pdfContainer.querySelectorAll(".contract-page")
 );
 
-if (pages.length !== 3) {
+if (contractPages.length !== 3) {
     throw new Error("Contract pages hazipo tatu.");
 }
 
@@ -6222,9 +6222,9 @@ const pdf = new JsPDF({
 });
 
 // CAPTURE EACH PAGE SEPARATELY
-for (let i = 0; i < pages.length; i++) {
+for (let i = 0; i < contractPages.length; i++) {
 
-    const canvas = await window.html2canvas(pages[i], {
+    const canvas = await window.html2canvas(contractPages[i], {
         scale: 2,
         useCORS: true,
         backgroundColor: "#ffffff",
