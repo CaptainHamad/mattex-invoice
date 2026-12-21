@@ -5623,22 +5623,26 @@ const finalDate = formatContractDate(get("cfFinalPaymentDate"));
 .contract-page{
     width:190mm;
     min-height:0;
-    padding:10mm 12mm 14mm;
+    height:auto;
+    margin:0;
+    padding:5mm 12mm 8mm;
     box-sizing:border-box;
     position:relative;
+    display:block;
     background:#ffffff;
     color:#263247;
     font-family:Arial,sans-serif;
-    font-size:11px;
-    line-height:1.5;
+    font-size:10.5px;
+    line-height:1.4;
     page-break-after:always;
+    break-after:page;
     overflow:visible;
 }
 
 .contract-page:last-child{
     page-break-after:auto;
+    break-after:auto;
 }
-
 .contract-header{
     display:flex;
     justify-content:space-between;
@@ -5708,10 +5712,11 @@ const finalDate = formatContractDate(get("cfFinalPaymentDate"));
 .contract-table{
     width:100%;
     border-collapse:collapse;
-    margin:12px 0 17px;
-    font-size:10.5px;
+    margin:7px 0 10px;
+    font-size:9.8px;
     table-layout:fixed;
     page-break-inside:avoid;
+    break-inside:avoid;
 }
 
 .contract-table tr{
@@ -5721,9 +5726,9 @@ const finalDate = formatContractDate(get("cfFinalPaymentDate"));
 
 .contract-table td{
     border:1px solid #D5DDE8;
-    padding:8px 10px;
+    padding:5px 8px;
     vertical-align:middle;
-    line-height:1.45;
+    line-height:1.25;
     overflow-wrap:break-word;
 }
 
@@ -5782,15 +5787,15 @@ const finalDate = formatContractDate(get("cfFinalPaymentDate"));
 .contract-signatures{
     display:grid;
     grid-template-columns:1fr 1fr;
-    gap:25px 32px;
-    margin-top:25px;
+    gap:18px 25px;
+    margin-top:15px;
     page-break-inside:avoid;
     break-inside:avoid;
 }
 
 .contract-sign-box{
-    min-height:115px;
-    padding:12px 13px;
+    min-height:95px;
+    padding:10px 12px;
     border:1px solid #DCE2EA;
     border-top:3px solid #F7941D;
     background:#FAFBFD;
@@ -5800,8 +5805,8 @@ const finalDate = formatContractDate(get("cfFinalPaymentDate"));
 
 .contract-sign-line{
     border-bottom:1px solid #263247;
-    margin-top:32px;
-    margin-bottom:8px;
+    margin-top:22px;
+    margin-bottom:6px;
 }
 
 .contract-sign-box strong{
@@ -6091,7 +6096,7 @@ const finalDate = formatContractDate(get("cfFinalPaymentDate"));
 
 
 
-        <p class="contract-paragraph" style="margin-top:35px;">
+        <p class="contract-paragraph" style="margin-top:10px;">
             KWA USHAHIDI WA HAYO, pande zote zimesaini mkataba huu siku,
             mwezi na mwaka uliotajwa hapo juu.
         </p>
@@ -6169,8 +6174,8 @@ const finalDate = formatContractDate(get("cfFinalPaymentDate"));
                     orientation:"portrait"
                 },
                 pagebreak:{
-                    mode:["css","legacy"]
-                }
+    mode:["css"]
+}
             })
             .from(pdfContainer)
             .save();
