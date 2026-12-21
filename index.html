@@ -5,6 +5,8 @@
 <title>Mattex Invoice Generator</title>
 <link href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@400&display=swap" rel="stylesheet">
 
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
 
 <style>
@@ -6178,36 +6180,98 @@ pdfContainer.style.overflow = "visible";
         }))
     );
 
-    await html2pdf()
-            .set({
-                margin:0,
-                filename:"MATTEX_CONTRACT_" +
-                    customerName.replace(/[^a-z0-9]/gi,"_") + ".pdf",
-                image:{
-                    type:"jpeg",
-                    quality:0.98
-                },
- html2canvas:{
-    scale:2,
-    useCORS:true,
-    logging:true,
-    backgroundColor:"#ffffff",
-    scrollX:0,
-    scrollY:0,
-    allowTaint:false,
-    imageTimeout:15000
-},
-                jsPDF:{
-                    unit:"mm",
-                    format:"a4",
-                    orientation:"portrait"
-                },
-                pagebreak:{
-    mode:["css"]
+// WAIT FOR FONTS AND IMAGES
+await document.fonts.ready;
+
+const images = Array.from(pdfContainer.querySelectorAll("img"));
+
+await Promise.all(images.map(img => {
+    if (img.complete) return Promise.resolve();
+
+    return new Promise(resolve => {
+        img.onload = resolve;
+        img.onerror = resolve;
+    });
+}));
+
+// CHECK PDF LIBRARIES
+if (typeof window.html2canvas !== "function") {
+    throw new Error("html2canvas library haijapakiwa.");
 }
-            })
-            .from(pdfContainer)
-            .save();
+
+if (!window.jspdf || !window.jspdf.jsPDF) {
+    throw new Error("jsPDF library haijapakiwa.");
+}
+
+// GET CONTRACT PAGES
+const pages = Array.from(
+    pdfContainer.querySelectorAll(".contract-page")
+);
+
+if (pages.length !== 3) {
+    throw new Error("Contract pages hazipo tatu.");
+}
+
+// CREATE A4 PDF
+const JsPDF = window.jspdf.jsPDF;
+
+const pdf = new JsPDF({
+    orientation: "portrait",
+    unit: "mm",
+    format: "a4"
+});
+
+// CAPTURE EACH PAGE SEPARATELY
+for (let i = 0; i < pages.length; i++) {
+
+    const canvas = await window.html2canvas(pages[i], {
+        scale: 2,
+        useCORS: true,
+        backgroundColor: "#ffffff",
+        logging: false,
+        scrollX: 0,
+        scrollY: 0
+    });
+
+    if (!canvas.width || !canvas.height) {
+        throw new Error("Ukurasa " + (i + 1) + " haukupigwa picha.");
+    }
+
+    const imageData = canvas.toDataURL("image/jpeg", 0.98);
+
+    let width = 190;
+    let height = (canvas.height / canvas.width) * width;
+
+    // FIT CONTENT INSIDE A4
+    const fitScale = Math.min(1, 287 / height);
+
+    width *= fitScale;
+    height *= fitScale;
+
+    if (i > 0) {
+        pdf.addPage();
+    }
+
+    const x = (210 - width) / 2;
+
+    pdf.addImage(
+        imageData,
+        "JPEG",
+        x,
+        5,
+        width,
+        height,
+        undefined,
+        "FAST"
+    );
+}
+
+// DOWNLOAD PDF
+pdf.save(
+    "MATTEX_CONTRACT_" +
+    customerName.replace(/[^a-z0-9]/gi, "_") +
+    ".pdf"
+);
 
         alert("Contract PDF generated successfully.");
 
