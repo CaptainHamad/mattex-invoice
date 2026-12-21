@@ -5609,13 +5609,16 @@ const finalDate = formatContractDate(get("cfFinalPaymentDate"));
 
     const safe = contractEscape;
 
-    const pdfContainer = document.createElement("div");
+const pdfContainer = document.createElement("div");
 
-    pdfContainer.style.width = "190mm";
-    pdfContainer.style.background = "#ffffff";
-    pdfContainer.style.color = "#222";
-    pdfContainer.style.fontFamily = "Arial, sans-serif";
-
+pdfContainer.style.width = "190mm";
+pdfContainer.style.background = "#ffffff";
+pdfContainer.style.color = "#222";
+pdfContainer.style.fontFamily = "Arial, sans-serif";
+pdfContainer.style.position = "absolute";
+pdfContainer.style.top = "0";
+pdfContainer.style.left = "0";
+pdfContainer.style.zIndex = "99999";
     pdfContainer.innerHTML = `
     <style>
         
@@ -6149,15 +6152,33 @@ const finalDate = formatContractDate(get("cfFinalPaymentDate"));
     </div>
     `;
 
+    pdfContainer.style.margin = "0";
+pdfContainer.style.padding = "0";
+pdfContainer.style.transform = "none";
+pdfContainer.style.overflow = "visible";
+    
     document.body.appendChild(pdfContainer);
 
     const button = document.getElementById("cfGenerateButton");
     button.disabled = true;
     button.innerText = "GENERATING PDF...";
 
-    try{
+   try{
 
-        await html2pdf()
+    const pages = pdfContainer.querySelectorAll(".contract-page");
+
+    console.table(
+        Array.from(pages).map((page, index) => ({
+            page: index + 1,
+            top: page.getBoundingClientRect().top,
+            height: page.getBoundingClientRect().height,
+            scrollHeight: page.scrollHeight,
+            paddingTop: getComputedStyle(page).paddingTop,
+            marginTop: getComputedStyle(page).marginTop
+        }))
+    );
+
+    await html2pdf()
             .set({
                 margin:0,
                 filename:"MATTEX_CONTRACT_" +
@@ -6167,10 +6188,14 @@ const finalDate = formatContractDate(get("cfFinalPaymentDate"));
                     quality:0.98
                 },
                 html2canvas:{
-                    scale:2,
-                    useCORS:true,
-                    logging:false
-                },
+    scale:2,
+    useCORS:true,
+    logging:false,
+    scrollX:0,
+    scrollY:0,
+    windowWidth:document.documentElement.clientWidth,
+    windowHeight:document.documentElement.clientHeight
+},
                 jsPDF:{
                     unit:"mm",
                     format:"a4",
