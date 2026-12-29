@@ -5553,6 +5553,99 @@ function contractMoney(value){
     return "Tsh " + Number(value || 0).toLocaleString("en-US") + "/=";
 }
 
+function contractNumberToWords(number){
+
+    number = Math.floor(Math.abs(Number(number) || 0));
+
+    const ones = [
+        "sifuri", "moja", "mbili", "tatu", "nne",
+        "tano", "sita", "saba", "nane", "tisa"
+    ];
+
+    const teens = [
+        "kumi", "kumi na moja", "kumi na mbili",
+        "kumi na tatu", "kumi na nne", "kumi na tano",
+        "kumi na sita", "kumi na saba", "kumi na nane",
+        "kumi na tisa"
+    ];
+
+    const tens = [
+        "", "", "ishirini", "thelathini", "arobaini",
+        "hamsini", "sitini", "sabini", "themanini",
+        "tisini"
+    ];
+
+    function underThousand(n){
+
+        let words = [];
+
+        if(n >= 100){
+            const h = Math.floor(n / 100);
+            words.push(h === 1 ? "mia moja" : "mia " + ones[h]);
+            n %= 100;
+        }
+
+        if(n >= 20){
+            const t = Math.floor(n / 10);
+            words.push(tens[t]);
+            n %= 10;
+        }else if(n >= 10){
+            words.push(teens[n - 10]);
+            n = 0;
+        }
+
+        if(n > 0){
+            words.push(ones[n]);
+        }
+
+        return words.join(" na ");
+    }
+
+    if(number === 0) return "sifuri";
+
+    const groups = [
+        {value:1000000000, name:"bilioni"},
+        {value:1000000, name:"milioni"},
+        {value:1000, name:"elfu"},
+        {value:1, name:""}
+    ];
+
+    let result = [];
+
+    for(const group of groups){
+
+        const amount = Math.floor(number / group.value);
+
+        if(amount > 0){
+
+            let words = underThousand(amount);
+
+            if(group.name === "elfu"){
+                result.push("elfu " + words);
+}else if(group.name){
+    result.push(group.name + " " + words);
+}
+            }else{
+                result.push(words);
+            }
+
+            number %= group.value;
+        }
+    }
+
+    return result.join(" na ");
+}
+
+function contractMoneyInWords(value){
+
+    const amount = Number(value || 0);
+
+    return contractMoney(amount) +
+        " (kwa maneno: Shilingi " +
+        contractNumberToWords(amount) +
+        " za Tanzania)";
+}
+
 function formatContractDate(value){
     if(!value) return "";
 
@@ -6018,7 +6111,7 @@ pdfContainer.style.zIndex = "99999";
 
         <p class="contract-paragraph">
             2.1 Bei ya uuzaji wa gari ni shilingi za Tanzania
-            <b>${contractMoney(total)}</b>.
+            <b>${contractMoneyInWords(total)}</b>
         </p>
 
         <p class="contract-paragraph">
@@ -6031,13 +6124,13 @@ pdfContainer.style.zIndex = "99999";
 
         <p class="contract-paragraph">
             2.3.1. Malipo kwa awamu ya kwanza ya
-            <b>${contractMoney(first)}</b>
+            <<b>${contractMoneyInWords(first)}</b>
             siku ya <b>${safe(firstDate)}</b>.
         </p>
 
         <p class="contract-paragraph">
             2.3.2. Na awamu ya mwisho ya
-            <b>${contractMoney(finalPayment)}</b>
+            <b>${contractMoneyInWords(finalPayment)}</b>
             italipwa siku ya <b>${safe(finalDate)}</b>.
         </p>
 
