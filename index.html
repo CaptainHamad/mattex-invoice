@@ -5620,17 +5620,15 @@ function contractNumberToWords(number){
 
             let words = underThousand(amount);
 
-            if(group.name === "elfu"){
-                result.push("elfu " + words);
+           if(group.name === "elfu"){
+    result.push("elfu " + words);
 }else if(group.name){
     result.push(group.name + " " + words);
+}else{
+    result.push(words);
 }
-            }else{
-                result.push(words);
-            }
 
-            number %= group.value;
-        }
+number %= group.value;
     }
 
     return result.join(" na ");
