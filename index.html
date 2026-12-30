@@ -5638,12 +5638,15 @@ function contractMoneyInWords(value){
 
     const amount = Number(value || 0);
 
-    return contractMoney(amount) +
-        " (kwa maneno: Shilingi " +
-        contractNumberToWords(amount) +
-        " za Tanzania)";
+    return (
+        "<b>" +
+        contractMoney(amount) +
+        " (SHILINGI " +
+        contractNumberToWords(amount).toUpperCase() +
+        " ZA TANZANIA)" +
+        "</b>"
+    );
 }
-
 function formatContractDate(value){
     if(!value) return "";
 
@@ -6122,7 +6125,7 @@ pdfContainer.style.zIndex = "99999";
 
         <p class="contract-paragraph">
             2.3.1. Malipo kwa awamu ya kwanza ya
-            <<b>${contractMoneyInWords(first)}</b>
+            <b>${contractMoneyInWords(first)}</b>
             siku ya <b>${safe(firstDate)}</b>.
         </p>
 
