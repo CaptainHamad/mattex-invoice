@@ -5496,13 +5496,8 @@ function openContractForm(){
     document.getElementById("cfFinalInstallment").value =
         customer.second_installment || "";
 
-    // Contract date defaults to today's local date
-    const today = new Date();
-    const localDate = new Date(
-        today.getTime() - today.getTimezoneOffset() * 60000
-    ).toISOString().split("T")[0];
-
-    document.getElementById("cfContractDate").value = localDate;
+// Contract date must be selected manually
+document.getElementById("cfContractDate").value = "";
 
     // Payment dates remain blank for manual entry
     document.getElementById("cfFirstPaymentDate").value = "";
@@ -5699,7 +5694,14 @@ async function generateVehicleContractPDF(){
         if(!proceed) return;
     }
 
-    const contractDate = contractDateValue();
+const contractDate = contractDateValue();
+
+if(!contractDate){
+    alert("Tafadhali chagua tarehe ya mkataba kwanza.");
+    document.getElementById("cfContractDate").focus();
+    return;
+}
+
 const firstDate = formatContractDate(get("cfFirstPaymentDate"));
 const finalDate = formatContractDate(get("cfFinalPaymentDate"));
 
